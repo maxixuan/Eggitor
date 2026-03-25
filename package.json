@@ -1,0 +1,250 @@
+{
+  "name": "eggitor",
+  "publisher": "eggy",
+  "displayName": "Eggitor",
+  "description": "Eggy Editor开发助手",
+  "version": "0.3.3",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "workspaceContains:eggy.json"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "eggitor-explorer",
+          "title": "Eggitor",
+          "icon": "images/icon.png"
+        }
+      ],
+      "panel": [
+        {
+          "id": "eggitor-console",
+          "title": "Eggitor控制台",
+          "icon": "images/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "eggitor-explorer": [
+        {
+          "id": "eggitor.explorer.clients",
+          "name": "客户端管理",
+          "type": "tree",
+          "icon": "images/icon.png",
+          "when": "eggitor.clients.multipleClientsConnected"
+        },
+        {
+          "id": "eggitor.explorer.map_data",
+          "name": "地图数据",
+          "type": "tree",
+          "icon": "images/icon.png"
+        },
+        {
+          "id": "eggitor.explorer.editor_util",
+          "name": "功能面板",
+          "type": "tree",
+          "icon": "images/icon.png"
+        },
+        {
+          "id": "eggitor.explorer.function_call",
+          "name": "函数调用",
+          "type": "webview",
+          "icon": "images/icon.png"
+        },
+        {
+          "id": "eggitor.explorer.toolbox",
+          "name": "工具箱",
+          "type": "tree",
+          "icon": "images/icon.png"
+        },
+        {
+          "id": "eggitor.explorer.custom",
+          "name": "自定义",
+          "type": "tree",
+          "icon": "images/icon.png"
+        }
+      ],
+      "eggitor-console": [
+        {
+          "type": "webview",
+          "id": "eggitor.console",
+          "name": "Eggitor控制台",
+          "icon": "images/icon.png",
+          "when": "eggitor.console.visible"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "Eggitor.project.init",
+        "title": "Eggitor 初始化工程"
+      },
+      {
+        "command": "eggitor.console.clear",
+        "title": "清除控制台",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "eggitor.console.show",
+        "title": "Eggitor 显示控制台"
+      },
+      {
+        "command": "eggitor.console.hide",
+        "title": "Eggitor 隐藏控制台"
+      },
+      {
+        "command": "eggitor.console.toggle",
+        "title": "Eggitor 切换控制台显示状态"
+      },
+      {
+        "command": "eggitor.explorer.view_item",
+        "title": "Eggitor 查看具体的数据项"
+      },
+      {
+        "command": "eggitor.explorer.map_data.refresh",
+        "title": "刷新",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "eggitor.explorer.map_data.copy_id",
+        "title": "复制ID",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "eggitor.explorer.map_data.copy_name",
+        "title": "复制名称",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "eggitor.client.refresh",
+        "title": "刷新客户端列表",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "eggitor.client.disconnect",
+        "title": "断开客户端",
+        "icon": "$(close)"
+      },
+      {
+        "command": "eggitor.functionCall.show",
+        "title": "显示函数调用面板"
+      },
+      {
+        "command": "eggitor.functionCall.hide",
+        "title": "隐藏函数调用面板"
+      },
+      {
+        "command": "eggitor.custom.add_item",
+        "title": "添加项目"
+      },
+      {
+        "command": "eggitor.custom.rename_item",
+        "title": "重命名项目"
+      },
+      {
+        "command": "eggitor.custom.delete_item",
+        "title": "删除项目"
+      },
+      {
+        "command": "eggitor.custom.execute_item",
+        "title": "执行项目"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "eggitor.explorer.map_data.refresh",
+          "when": "view == eggitor.explorer.map_data",
+          "group": "navigation"
+        },
+        {
+          "command": "eggitor.client.refresh",
+          "when": "view == eggitor.explorer.clients",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "eggitor.explorer.map_data.copy_id",
+          "when": "view == eggitor.explorer.map_data",
+          "group": "modification"
+        },
+        {
+          "command": "eggitor.explorer.map_data.copy_name",
+          "when": "view == eggitor.explorer.map_data",
+          "group": "modification"
+        },
+        {
+        "command": "eggitor.client.disconnect",
+        "when": "view == eggitor.explorer.clients && viewItem == client",
+        "group": "1_modification"
+      },
+      {
+        "command": "eggitor.custom.rename_item",
+        "when": "view == eggitor.explorer.custom && viewItem == customItem",
+        "group": "1_modification"
+      },
+      {
+        "command": "eggitor.custom.delete_item",
+        "when": "view == eggitor.explorer.custom && viewItem == customItem",
+        "group": "1_modification"
+      }
+      ],
+      "webview/context": [
+        {
+          "command": "eggitor.console.clear",
+          "when": "webviewId == 'eggitor.console'",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "configuration": [
+            {
+                "title": "Eggitor",
+                "properties": {
+                    "eggitor.enableLogging": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "启用日志输出（包括rpc和导入导出日志）"
+                    }
+                }
+            }
+        ]
+  },
+  "scripts": {
+    "vscode:prepublish": "echo skip",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.80.0",
+    "@types/ws": "^8.18.0",
+    "@typescript-eslint/eslint-plugin": "^8.25.0",
+    "@typescript-eslint/parser": "^8.25.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "eslint": "^9.21.0",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "ws": "^8.18.1"
+  },
+  "bundledDependencies": [
+    "archiver",
+    "ws"
+  ]
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>函数调用</title>
+    <link rel="stylesheet" href="{{styleUri}}">
+</head>
+<body>
+    <div class="function-call-panel">
+          <div class="panel-header">
+            <h3>RPC调用</h3>
+        </div>
+        <div class="input-section">
+            <div class="form-group">
+                <label for="function-name">函数名</label>
+                <input type="text" id="function-name" placeholder="请输入函数名..." autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <div class="param-header">
+                    <label for="function-params">参数</label>
+                    <div class="param-options">
+                        <label class="radio-label">
+                            <input type="radio" name="param-type" value="json" checked>
+                            <span>直接输入</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="param-type" value="path">
+                            <span>JSON路径</span>
+                        </label>
+                    </div>
+                </div>
+                <textarea id="function-params" placeholder='{}' rows="5"></textarea>
+            </div>
+            
+            <div class="button-row">
+            <button id="call-button" class="call-button">
+                <span class="button-text">调用函数</span>
+                <span class="button-loading" style="display: none;">调用中...</span>
+            </button>
+            <button id="cancel-button" class="cancel-button" style="display: none;">
+                <span>取消</span>
+            </button>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <div class="result-header">
+                <label>返回结果</label>
+                <div class="result-actions">
+                    <button id="copy-result" class="action-button" title="复制结果">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H6zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1H2z"/>
+                        </svg>
+                    </button>
+                    <button id="export-result" class="action-button" title="导出结果">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="result-content" id="result-content">
+                <span class="placeholder-text">调用函数后结果显示在这里</span>
+            </div>
+        </div>
+    </div>
+    <script src="{{scriptUri}}"></script>
+</body>
+</html>

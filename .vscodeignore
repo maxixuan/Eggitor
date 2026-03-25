@@ -1,0 +1,17 @@
+src/
+out/test/
+.gitignore
+.eslintrc.json
+eslint.config.mjs
+tsconfig.json
+docs/
+openspec/
+node_modules/@types/
+node_modules/@typescript-eslint/
+node_modules/eslint/
+node_modules/mocha/
+node_modules/@vscode/
+node_modules/typescript/
+!images/
+!media/
+!out/

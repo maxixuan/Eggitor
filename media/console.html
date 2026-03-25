@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eggitor Console</title>
+    <link rel="stylesheet" href="{{styleUri}}">
+</head>
+<body>
+    <div id="top-container" style="display: none;">
+        <div id="filter-container"></div>
+        <div class="toolbar-actions">
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <input type="text" id="search-input" placeholder="搜索日志..." autocomplete="off">
+                        <div class="search-navigation-inline" id="search-navigation" style="display: none;">
+                            <span class="search-count-inline" id="search-count">0/0</span>
+                            <div class="search-nav-button-inline" id="search-prev" title="上一个匹配项 (Shift+Enter)">
+                                <svg width="12" height="12" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                    <path d="M3.5 10L8 5.5L12.5 10L11.5 11L8 7.5L4.5 11L3.5 10Z"/>
+                                </svg>
+                            </div>
+                            <div class="search-nav-button-inline" id="search-next" title="下一个匹配项 (Enter)">
+                                <svg width="12" height="12" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                                    <path d="M3.5 6L8 10.5L12.5 6L11.5 5L8 8.5L4.5 5L3.5 6Z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div id="search-clear" class="search-clear" title="清除搜索">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 8.707l3.646 3.647.708-.707L8.707 8l3.647-3.646-.707-.708L8 7.293 4.354 3.646l-.707.708L7.293 8l-3.646 3.646.707.708L8 8.707z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            <div id="auto-scroll-button" class="toolbar-action auto-scroll-enabled" title="自动滚动到底部">
+                <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                    <path d="M8 12l-4-4h2.5V2h3v6H12l-4 4zm-6 2h12v1H2v-1z"/>
+                </svg>
+            </div>
+            <div id="clear-button" class="toolbar-action" title="Clear Console">
+                <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 3h3v1h-1v9l-1 1H4l-1-1V4H2V3h3V2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1zM9 2H6v1h3V2zM4 13h7V4H4v9zm2-8H5v7h1V5zm1 0h1v7H7V5zm2 0h1v7H9V5z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+    <div id="output"></div>
+    <div id="bottom-container">
+        <div class="input-wrapper">
+            <div class="platform-selector">
+                <select class="command-platform-select" title="选择执行平台">
+                </select>
+                <div class="select-arrow">
+                    <svg width="10" height="10" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                        <path d="M4.5 6L8 9.5L11.5 6H4.5z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="input-box">
+                <span class="input-prompt">&gt;</span>
+                <input type="text" id="input" placeholder="输入命令..." autocomplete="off">
+                <div id="suggestions"></div>
+            </div>
+        </div>
+    </div>
+    <script src="{{scriptUri}}"></script>
+</body>
+</html>

@@ -1,0 +1,744 @@
+body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    color: var(--vscode-foreground);
+    font-family: var(--vscode-editor-font-family, var(--vscode-font-family));
+    font-size: var(--vscode-editor-font-size, 13px);
+    background-color: var(--vscode-editor-background);
+}
+
+/* 顶部工具栏 */
+#top-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    background-color: var(--vscode-panel-background);
+    border-bottom: 1px solid var(--vscode-panel-border);
+    min-height: 22px;
+}
+
+#filter-container {
+    display: flex;
+    align-items: center;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    border-radius: 3px;
+    color: var(--vscode-icon-foreground);
+}
+
+.toolbar-action:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+/* 自动滚动按钮样式 */
+#auto-scroll-button {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+#auto-scroll-button.auto-scroll-enabled {
+    color: var(--vscode-debugToolBar-background, var(--vscode-button-foreground));
+    background-color: var(--vscode-inputOption-activeBorder, #007acc);
+    border: 1px solid var(--vscode-inputOption-activeBorder, #007acc);
+}
+
+#auto-scroll-button.auto-scroll-enabled:hover {
+    background-color: var(--vscode-inputOption-hoverBackground, var(--vscode-button-hoverBackground));
+    border-color: var(--vscode-inputOption-activeBorder, #007acc);
+}
+
+#auto-scroll-button:not(.auto-scroll-enabled) {
+    color: var(--vscode-icon-foreground);
+    background-color: transparent;
+    border: 1px solid transparent;
+    opacity: 0.7;
+}
+
+#auto-scroll-button:not(.auto-scroll-enabled):hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+    opacity: 1;
+}
+
+/* 搜索容器 */
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+#search-input {
+    width: 180px;
+    height: 20px;
+    padding: 0 24px 0 6px;
+    background-color: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+    border: 1px solid var(--vscode-input-border);
+    border-radius: 2px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+}
+
+#search-input:focus {
+    border-color: var(--vscode-focusBorder);
+}
+
+#search-input::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+/* 搜索导航内联区域 */
+.search-navigation-inline {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    background-color: var(--vscode-input-background);
+    padding: 1px 2px;
+    border-radius: 2px;
+}
+
+.search-count-inline {
+    font-size: 10px;
+    color: var(--vscode-descriptionForeground);
+    font-family: var(--vscode-editor-font-family, monospace);
+    min-width: 26px;
+    text-align: center;
+    user-select: none;
+    padding: 0 1px;
+}
+
+.search-nav-button-inline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--vscode-icon-foreground);
+    transition: background-color 0.2s;
+}
+
+.search-nav-button-inline:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+.search-nav-button-inline:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.search-nav-button-inline:disabled:hover {
+    background-color: transparent;
+}
+
+.search-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--vscode-icon-foreground);
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+}
+
+.search-input-wrapper:hover .search-clear,
+#search-input:focus ~ .search-clear,
+#search-input:not(:placeholder-shown) ~ .search-clear {
+    opacity: 1;
+}
+
+.search-clear:hover {
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+/* 当有搜索导航时，调整输入框右边距 */
+.search-input-wrapper:has(.search-navigation-inline:not([style*="display: none"])) #search-input {
+    padding-right: 82px;
+}
+
+/* 过滤器下拉框 */
+.dropdown-container {
+    position: relative;
+    user-select: none;
+    margin-right: 8px;
+}
+
+.dropdown-header {
+    padding: 2px 6px;
+    background-color: var(--vscode-dropdown-background);
+    color: var(--vscode-dropdown-foreground);
+    border: 1px solid var(--vscode-dropdown-border);
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 20px;
+    font-size: 12px;
+    min-width: 80px;
+}
+
+.dropdown-header:hover {
+    border-color: var(--vscode-focusBorder);
+}
+
+.dropdown-icon {
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+    transition: transform 0.2s;
+}
+
+.dropdown-content.show ~ .dropdown-header .dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    min-width: 120px;
+    background-color: var(--vscode-dropdown-background);
+    border: 1px solid var(--vscode-dropdown-border);
+    border-radius: 2px;
+    margin-top: 1px;
+    box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+    z-index: 1000;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.dropdown-content.show {
+    display: block;
+}
+
+.dropdown-item {
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background-color: var(--vscode-list-hoverBackground);
+    color: var(--vscode-list-hoverForeground);
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+}
+
+.checkbox-container input[type="checkbox"] {
+    margin: 0 6px 0 0;
+    cursor: pointer;
+    outline: none;
+}
+
+.select-all {
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--vscode-dropdown-border);
+}
+
+/* 日志区域 */
+#output {
+    flex: 1;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    padding: 8px;
+    background-color: var(--vscode-editor-background);
+    color: var(--vscode-editor-foreground);
+    font-family: var(--vscode-editor-font-family, monospace);
+    line-height: 1.4;
+}
+
+/* 底部输入区域 */
+#bottom-container {
+    padding: 4px 8px;
+    background-color: var(--vscode-panel-background);
+    border-top: 1px solid var(--vscode-panel-border);
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.platform-selector {
+    position: relative;
+    margin-right: 8px;
+    height: 20px;
+    background-color: var(--vscode-dropdown-background);
+    border: 1px solid var(--vscode-dropdown-border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+}
+
+.platform-selector:hover {
+    border-color: var(--vscode-focusBorder);
+}
+
+.command-platform-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 100%;
+    padding: 0 24px 0 8px;
+    background-color: transparent;
+    color: var(--vscode-dropdown-foreground);
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+    cursor: pointer;
+    z-index: 2;
+    min-width: 80px;
+}
+
+.command-platform-select option {
+    background-color: var(--vscode-dropdown-background);
+    color: var(--vscode-dropdown-foreground);
+}
+
+.select-arrow {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 1;
+    color: var(--vscode-dropdown-foreground);
+    display: flex;
+    align-items: center;
+}
+
+.input-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    height: 20px;
+    background-color: var(--vscode-input-background);
+    border: 1px solid var(--vscode-input-border);
+    border-radius: 2px;
+    color: var(--vscode-input-foreground);
+    position: relative;
+}
+
+.input-box:focus-within {
+    border-color: var(--vscode-focusBorder);
+}
+
+.input-prompt {
+    padding: 0 8px;
+    color: var(--vscode-debugConsole-sourceForeground, #29ba43);
+    user-select: none;
+    font-weight: bold;
+}
+
+#input {
+    flex: 1;
+    border: none;
+    background-color: transparent;
+    color: inherit;
+    font-family: var(--vscode-editor-font-family, monospace);
+    font-size: inherit;
+    outline: none;
+    padding: 0 4px 0 0;
+    height: 100%;
+}
+
+#input::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+/* 建议列表 */
+#suggestions {
+    position: absolute;
+    bottom: 100%;
+    left: 0; /* 将根据输入框位置动态调整，或者固定在输入框上方 */
+    right: 0;
+    background-color: var(--vscode-editorWidget-background);
+    border: 1px solid var(--vscode-editorWidget-border);
+    box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+    display: none;
+    z-index: 1000;
+    max-height: 160px;
+    overflow-y: auto;
+    border-radius: 2px;
+    margin-bottom: 4px;
+}
+
+.suggestion-item {
+    padding: 4px 8px;
+    cursor: pointer;
+    color: var(--vscode-editor-foreground);
+}
+
+.suggestion-item.selected {
+    background-color: var(--vscode-list-activeSelectionBackground);
+    color: var(--vscode-list-activeSelectionForeground);
+}
+
+.suggestion-item:hover:not(.selected) {
+    background-color: var(--vscode-list-hoverBackground);
+}
+
+/* 日志样式优化 */
+.log-line {
+    display: flex;
+    align-items: flex-start;
+    padding: 2px 0;
+    border-bottom: 1px solid transparent;
+}
+
+/* 过滤样式 */
+/* 默认显示，通过 :not 选择器隐藏未选中的项 */
+
+/* 来源过滤 */
+body:not(.show-client) .log-line.source-client { display: none !important; }
+body:not(.show-server) .log-line.source-server { display: none !important; }
+body:not(.show-editor) .log-line.source-editor { display: none !important; }
+body:not(.show-vscode) .log-line.source-vscode { display: none !important; }
+
+/* 级别过滤 */
+body:not(.show-info) .log-line.level-info { display: none !important; }
+body:not(.show-warn) .log-line.level-warn { display: none !important; }
+body:not(.show-error) .log-line.level-error { display: none !important; }
+body:not(.show-command) .log-line.level-command { display: none !important; }
+
+.log-line:hover {
+    background-color: var(--vscode-list-hoverBackground);
+}
+
+/* 搜索匹配高亮 */
+.search-match {
+    background-color: var(--vscode-editor-findMatchBackground, #515c6a);
+    color: var(--vscode-editor-findMatchForeground, #ffffff);
+    padding: 0 1px;
+    border-radius: 1px;
+}
+
+.search-current-match {
+    background-color: var(--vscode-editor-findMatchHighlightBackground, #ea5c00);
+    color: var(--vscode-editor-findMatchHighlightForeground, #ffffff);
+    padding: 0 2px;
+    border-radius: 2px;
+    border: 1px solid var(--vscode-editor-findMatchBorder, #f38518);
+    box-shadow: 0 0 0 1px var(--vscode-editor-findMatchHighlightBorder, rgba(234, 92, 0, 0.8));
+    font-weight: 500;
+    position: relative;
+    animation: currentMatchPulse 0.3s ease-out;
+}
+
+@keyframes currentMatchPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 1px var(--vscode-editor-findMatchHighlightBorder, rgba(234, 92, 0, 0.8));
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 2px var(--vscode-editor-findMatchHighlightBorder, rgba(234, 92, 0, 0.9));
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 1px var(--vscode-editor-findMatchHighlightBorder, rgba(234, 92, 0, 0.8));
+    }
+}
+
+/* 隐藏不匹配搜索的日志行 */
+.log-line.search-hidden {
+    display: none !important;
+}
+
+.log-level {
+    margin-right: 8px;
+    font-weight: normal;
+    flex-shrink: 0;
+}
+
+.log-level.TIME {
+    color: var(--vscode-descriptionForeground);
+    font-size: 0.9em;
+    min-width: 130px;
+}
+
+.log-content {
+    flex: 1;
+    word-break: break-all;
+}
+
+/* 文件路径链接样式 */
+.file-link {
+    color: var(--vscode-textLink-foreground, #4daafc);
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.file-link:hover {
+    color: var(--vscode-textLink-activeForeground, #6cb7ff);
+    text-decoration: underline;
+}
+
+.file-link:active {
+    color: var(--vscode-textLink-activeForeground, #6cb7ff);
+}
+
+/* Lua Table 样式微调 */
+.lua-table-container {
+    font-size: inherit;
+}
+
+.table-key {
+    color: var(--vscode-debugTokenExpression-name, #9cdcfe);
+}
+
+.table-value.string {
+    color: var(--vscode-debugTokenExpression-string, #ce9178);
+}
+
+.table-value.number {
+    color: var(--vscode-debugTokenExpression-number, #b5cea8);
+}
+
+.table-value.boolean {
+    color: var(--vscode-debugTokenExpression-boolean, #569cd6);
+}
+
+.table-value.nil {
+    color: var(--vscode-debugTokenExpression-value, #569cd6);
+}
+
+.table-value.function {
+    color: var(--vscode-debugTokenExpression-function, #DCDCAA);
+    font-style: italic;
+}
+
+/* Lua Table 结构样式 */
+.lua-table-container {
+    margin-left: 0;
+    font-family: var(--vscode-editor-font-family, monospace);
+    line-height: 1.4;
+    vertical-align: top;
+    display: inline;
+}
+
+.table-header {
+    display: inline;
+    cursor: pointer;
+    vertical-align: top;
+}
+
+.table-header:hover {
+    background-color: var(--vscode-list-hoverBackground);
+}
+
+.table-preview {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+    margin-left: 4px;
+}
+
+.table-details {
+    display: none;
+}
+
+.table-details.expanded {
+    display: inline;
+}
+
+.table-brace {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+}
+
+.table-brace.inline {
+    display: inline;
+    margin-right: 4px;
+}
+
+.table-items {
+    display: block;
+    padding-left: 2ch;
+    margin-left: 0;
+}
+
+.table-item {
+    display: flex;
+    align-items: flex-start;
+    margin: 1px 0;
+}
+
+.table-item .table-key {
+    margin-left: 4px;
+}
+
+.table-item .table-value {
+    margin-left: 4px;
+}
+
+.table-toggle {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+    font-size: 10px;
+    color: var(--vscode-foreground);
+    transition: transform 0.1s;
+}
+
+.table-toggle:before {
+    content: '▶';
+}
+
+.table-toggle.expanded:before {
+    content: '▼';
+}
+
+.table-toggle.no-children {
+    visibility: hidden;
+}
+
+/* 内联表样式 */
+.inline-table-container {
+    display: inline-block;
+}
+
+.inline-toggle {
+    margin-right: 2px;
+}
+
+.inline-preview {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+}
+
+.inline-expanded-content {
+    display: inline;
+    margin-left: 0;
+}
+
+.inline-child-items {
+    padding-left: 2ch;
+    margin-left: 0;
+}
+
+.inline-expanded-content .inline-brace {
+    display: block;
+    margin-left: 0;
+}
+
+.inline-row {
+    display: inline;
+}
+
+.inline-expanded-row {
+    display: inline;
+}
+
+.inline-children-block {
+    display: block;
+    padding-left: 2ch;
+    margin-left: 0;
+}
+
+.inline-expanded-content .inline-brace.inline {
+    display: inline;
+    margin-right: 4px;
+}
+
+.table-brace.end-brace,
+.inline-brace.end-brace {
+    display: block;
+    margin-left: -2ch;
+    margin-top: 2px;
+}
+
+.inline-brace {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+}
+
+.equal-sign {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+}
+
+.empty-table {
+    color: var(--vscode-debugConsole-sourceForeground, var(--vscode-foreground));
+    font-style: normal;
+}
+
+.empty-table.root-empty {
+    display: inline;
+    vertical-align: top;
+}
+
+/* 滚动条样式 (Webkit) */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--vscode-scrollbarSlider-background);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--vscode-scrollbarSlider-hoverBackground);
+}
+
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--vscode-scrollbarSlider-activeBackground);
+}
+
+::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+/* 客户端过滤样式 */
+.log-line.hidden-by-client-filter {
+    display: none !important;
+}
