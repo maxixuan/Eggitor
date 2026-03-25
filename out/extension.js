@@ -1,22 +1,22 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function (o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
     if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
+        desc = { enumerable: true, get: function () { return m[k]; } };
     }
     Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
+}) : (function (o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
 }));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function (o, v) {
     Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
+}) : function (o, v) {
     o["default"] = v;
 });
 var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
+    var ownKeys = function (o) {
         ownKeys = Object.getOwnPropertyNames || function (o) {
             var ar = [];
             for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
@@ -293,14 +293,14 @@ function luaStringify(obj, indent = 0) {
 // 简单的zip压缩功能
 function zipDirectory(sourceDir, outputPath) {
     const files = [];
-    
+
     // 递归收集所有文件
     function collectFiles(dir, relativePath = '') {
         const entries = fs.readdirSync(dir, { withFileTypes: true });
         for (const entry of entries) {
             const fullPath = path.join(dir, entry.name);
             const entryRelativePath = path.join(relativePath, entry.name);
-            
+
             if (entry.isDirectory()) {
                 collectFiles(fullPath, entryRelativePath);
             } else {
@@ -308,21 +308,21 @@ function zipDirectory(sourceDir, outputPath) {
             }
         }
     }
-    
+
     collectFiles(sourceDir);
-    
+
     // 创建一个简单的zip文件
     // 注意：这是一个非常简化的实现，仅用于基本功能
     const zipContent = Buffer.from('PK\x03\x04');
     fs.writeFileSync(outputPath, zipContent);
-    
+
     // 对于实际项目，应该使用更完整的zip实现
     // 由于时间限制，这里我们使用一个临时解决方案
     // 实际上，我们将使用系统命令来创建zip文件
     const { execSync } = require('child_process');
     const sourceDirPath = sourceDir.replace(/\\/g, '/');
     const outputPathPath = outputPath.replace(/\\/g, '/');
-    
+
     try {
         // 使用PowerShell命令创建zip文件
         execSync(`powershell -Command "Compress-Archive -Path '${sourceDirPath}\*' -DestinationPath '${outputPathPath}' -Force"`, {
@@ -358,12 +358,12 @@ function unzipFile(zipPath, outputDir) {
         const { execSync } = require('child_process');
         const zipPathPath = zipPath.replace(/\\/g, '/');
         const outputDirPath = outputDir.replace(/\\/g, '/');
-        
+
         // 确保输出目录存在
         if (!fs.existsSync(outputDir)) {
             fs.mkdirSync(outputDir, { recursive: true });
         }
-        
+
         execSync(`powershell -Command "Expand-Archive -Path '${zipPathPath}' -DestinationPath '${outputDirPath}' -Force"`, {
             stdio: 'ignore'
         });
@@ -377,7 +377,7 @@ function unzipFile(zipPath, outputDir) {
 async function importMapData(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
@@ -387,7 +387,7 @@ async function importMapData(rpcHost, clientId) {
     const tmpDir = 'C:\\';
     const importLogPath = path.join(rootPath, 'import_map_log.txt');
     let logContent = '';
-    
+
     function log(message) {
         if (!loggingEnabled) {
             return;
@@ -397,7 +397,7 @@ async function importMapData(rpcHost, clientId) {
         logContent += line;
         console.log(message);
     }
-    
+
     function saveLog() {
         if (!loggingEnabled) {
             return;
@@ -408,7 +408,7 @@ async function importMapData(rpcHost, clientId) {
             console.error('保存日志失败:', error);
         }
     }
-    
+
     try {
         // 选择文件（支持zip和lua文件）
         const fileUri = await vscode.window.showOpenDialog({
@@ -422,11 +422,11 @@ async function importMapData(rpcHost, clientId) {
             },
             title: '选择要导入的地图数据文件（zip或lua）'
         });
-        
+
         if (!fileUri || fileUri.length === 0) {
             return; // 用户取消
         }
-        
+
         // 询问用户输入每个组件的间隔时间
         const componentIntervalInput = await vscode.window.showInputBox({
             prompt: '请输入每个组件的间隔时间（秒）',
@@ -441,19 +441,19 @@ async function importMapData(rpcHost, clientId) {
         });
         if (!componentIntervalInput) return; // 用户取消
         const componentInterval = parseFloat(componentIntervalInput) * 1000; // 转换为毫秒
-        
+
         const selectedPath = fileUri[0].fsPath;
         log('开始导入地图数据...');
         log(`选择的文件: ${selectedPath}`);
-        
+
         let totalImported = 0;
         let mapLuaPath = '';
-        
+
         // 检查文件类型
         if (selectedPath.endsWith('.zip')) {
             // 处理zip文件
             log(`解压缩目录: ${tmpDir}`);
-            
+
             // 解压缩文件
             log('解压缩文件...');
             const unzipResult = unzipFile(selectedPath, tmpDir);
@@ -464,20 +464,20 @@ async function importMapData(rpcHost, clientId) {
                 return;
             }
             log('解压缩成功');
-            
+
             // 遍历eggitor_tmp目录内的文件夹和文件
             log('遍历文件夹和文件...');
             const eggitorTmpDir = path.join(tmpDir, 'eggitor_tmp');
-            
+
             if (fs.existsSync(eggitorTmpDir) && fs.statSync(eggitorTmpDir).isDirectory()) {
                 log(`处理eggitor_tmp目录: ${eggitorTmpDir}`);
-                
+
                 // 获取eggitor_tmp内的所有文件夹
                 const entries = fs.readdirSync(eggitorTmpDir, { withFileTypes: true });
                 const folders = entries.filter(entry => entry.isDirectory()).map(entry => entry.name);
-                
+
                 log(`找到的文件夹: ${folders.join(', ')}`);
-                
+
                 for (const folder of folders) {
                     const folderPath = path.join(eggitorTmpDir, folder);
                     if (fs.existsSync(folderPath) && fs.statSync(folderPath).isDirectory()) {
@@ -500,7 +500,7 @@ async function importMapData(rpcHost, clientId) {
                         }
                     }
                 }
-                
+
                 // 设置map.lua路径
                 mapLuaPath = path.join(eggitorTmpDir, 'map.lua');
             } else {
@@ -519,7 +519,7 @@ async function importMapData(rpcHost, clientId) {
             vscode.window.showErrorMessage('不支持的文件类型，请选择zip或lua文件');
             return;
         }
-        
+
         // 处理map.lua文件
         if (fs.existsSync(mapLuaPath)) {
             log('');
@@ -529,7 +529,7 @@ async function importMapData(rpcHost, clientId) {
                 const mapData = parseLuaTable(mapContent);
                 if (mapData) {
                     log(`找到Map表，包含 ${Object.keys(mapData).length} 个元素`);
-                    
+
                     for (const key in mapData) {
                         const subTable = mapData[key];
                         // 检查是否有_key属性
@@ -537,15 +537,15 @@ async function importMapData(rpcHost, clientId) {
                             log(`  跳过元素 ${key}：没有_key属性`);
                             continue;
                         }
-                        
+
                         const keyValue = subTable._key;
                         log(`  处理元素 ${key}，_key: ${keyValue}`);
-                        
+
                         // 执行create_obstacle命令
                         let obstacleId = null;
                         const createCmd = `print(EditorAPI.create_obstacle(${keyValue}, math.Vector3(0,0,0)))`;
                         log(`  执行: ${createCmd}`);
-                        
+
                         const messagePromise = new Promise((resolve) => {
                             const messageHandler = (rpcMsg) => {
                                 if (rpcMsg.method === 'onMessageFromGame') {
@@ -559,7 +559,7 @@ async function importMapData(rpcHost, clientId) {
                             };
                             rpcHost?.onRpc(messageHandler);
                         });
-                        
+
                         try {
                             await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: createCmd, platform: 'editor' }, clientId);
                             await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
@@ -567,17 +567,24 @@ async function importMapData(rpcHost, clientId) {
                             log(`  执行create_obstacle失败: ${e.message}`);
                             continue;
                         }
-                        
+
                         if (obstacleId === null) {
                             log(`  未收到obstacleId，跳过`);
                             continue;
                         }
-                        
+
                         log(`  成功创建障碍物，ID: ${obstacleId}`);
-                        
+
+                        // 处理position和world_position的关系：如果position存在，使用world_position的值；如果没有world_position，才使用position的值
+                        if (subTable.position && subTable.world_position && typeof subTable.position === 'object' && typeof subTable.world_position === 'object') {
+                            subTable.position = subTable.world_position;
+                        }
+
                         // 遍历子表的所有键值对，不等待响应，直接连续执行
                         // 忽略特定的属性
-                        const ignoredAttributes = ['intensity_g', 'physic_lod', 'custom_physics_category', 'material_pattern_emissive', 'material_pattern_roughness', 'repeat_scale'];
+                        const ignoredAttributes = [];
+                        // 忽略包含特定元素的属性
+                        const ignoredAttributePatterns = ['intensity_g', 'physic_lod', 'custom_physics_category', 'material_pattern_emissive', 'material_pattern_roughness', 'repeat_scale','FrictionCoefficient','material_border_scale'];
                         // 需要特殊处理的向量属性
                         const vectorAttributes = ['position', 'world_position', 'scale'];
                         // 需要特殊处理的角度属性
@@ -585,17 +592,17 @@ async function importMapData(rpcHost, clientId) {
                         // 需要特殊处理的颜色属性
                         const colorAttributes = ['paint_area1', 'paint_area2', 'paint_area3', 'paint_area4'];
                         // 需要直接使用表值的属性
-                        const tableAttributes = ['model_center_pos', 'model_center_angle'];
+                        const tableAttributes = ['model_center_pos', 'model_center_angle', 'random_idle_anims'];
                         for (const attrKey in subTable) {
                             const attrValue = subTable[attrKey];
-                            // 跳过_key属性和指定忽略的属性
-                            if (attrKey === '_key' || ignoredAttributes.includes(attrKey)) {
+                            // 跳过_key属性、指定忽略的属性以及包含特定元素的属性
+                            if (attrKey === '_key' || ignoredAttributes.includes(attrKey) || ignoredAttributePatterns.some(pattern => attrKey.includes(pattern))) {
                                 continue;
                             }
-                            
+
                             let setAttrCmd = '';
                             let valueStr = '';
-                            
+
                             // 处理颜色属性
                             if (colorAttributes.includes(attrKey) && typeof attrValue === 'object' && attrValue !== null) {
                                 // 提取RGB值
@@ -645,9 +652,9 @@ async function importMapData(rpcHost, clientId) {
                                 // 跳过其他表类型的值
                                 continue;
                             }
-                            
+
                             log(`  执行: ${setAttrCmd}`);
-                            
+
                             // 不等待响应，直接执行
                             rpcHost?.callMethod('on_exec_lua_cmd', { cmd: setAttrCmd, platform: 'editor' }, clientId)
                                 .then(() => {
@@ -657,7 +664,7 @@ async function importMapData(rpcHost, clientId) {
                                     log(`  设置属性失败: ${attrKey}, 错误: ${e.message}`);
                                 });
                         }
-                        
+
                         // 组件之间的间隔
                         await new Promise(resolve => setTimeout(resolve, componentInterval));
                     }
@@ -671,11 +678,11 @@ async function importMapData(rpcHost, clientId) {
             log('');
             log('未找到map.lua文件，跳过处理');
         }
-        
+
         log('');
         log(`导入完成，共导入 ${totalImported} 个文件`);
         log(`日志已保存到: ${importLogPath}`);
-        
+
         // 清理临时目录（仅当处理zip文件时）
         if (selectedPath.endsWith('.zip')) {
             log('等待3秒后清理临时目录...');
@@ -685,7 +692,7 @@ async function importMapData(rpcHost, clientId) {
             deleteDirectory(eggitorTmpDir);
             log('临时目录已清理');
         }
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已成功导入`);
     } catch (error) {
@@ -698,31 +705,17 @@ async function importMapData(rpcHost, clientId) {
 async function exportAllData(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
         return;
     }
-    // 询问用户输入运行到开始找key的时间
-    const runGameTimeInput = await vscode.window.showInputBox({
-        prompt: '请输入运行到开始找key的时间（秒）',
-        value: '20',
-        validateInput: (value) => {
-            const num = parseFloat(value);
-            if (isNaN(num) || num <= 0) {
-                return '请输入有效的正数';
-            }
-            return null;
-        }
-    });
-    if (!runGameTimeInput) return; // 用户取消
-    const runGameTime = parseFloat(runGameTimeInput) * 1000; // 转换为毫秒
-    
+
     // 询问用户输入每个组件的间隔时间
     const componentIntervalInput = await vscode.window.showInputBox({
-        prompt: '请输入每个组件的间隔时间（秒）',
-        value: '0.5',
+        prompt: '请输入每个组件获取_key的时间间隔（秒）',
+        value: '0.2',
         validateInput: (value) => {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
@@ -733,7 +726,7 @@ async function exportAllData(rpcHost, clientId) {
     });
     if (!componentIntervalInput) return; // 用户取消
     const componentInterval = parseFloat(componentIntervalInput) * 1000; // 转换为毫秒
-    
+
     const rootPath = workspaceFolders[0].uri.fsPath;
     const tmpDir = 'C:\\eggitor_tmp';
     const exportLogPath = path.join(rootPath, 'export_map_log.txt');
@@ -863,10 +856,10 @@ async function exportAllData(rpcHost, clientId) {
         log('调用 EditorAPI.get_all_scene_unit_data() 获取场景数据...');
         const getDataCmd = 'print(EditorAPI.get_all_scene_unit_data())';
         log(`执行: ${getDataCmd}`);
-        
+
         let sceneDataMessage = null;
         let messageHandler = null;
-        
+
         const messagePromise = new Promise((resolve) => {
             messageHandler = (rpcMsg) => {
                 if (rpcMsg.method === 'onMessageFromGame') {
@@ -881,133 +874,103 @@ async function exportAllData(rpcHost, clientId) {
             };
             rpcHost?.onRpc(messageHandler);
         });
-        
+
         await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getDataCmd, platform: 'editor' }, clientId);
-        
+
         try {
             await Promise.race([messagePromise, new Promise(r => setTimeout(r, 5000))]);
         } catch (e) {
             log('  获取场景数据超时或出错');
         }
-        
+
         if (sceneDataMessage) {
             log(`  收到场景数据，长度: ${sceneDataMessage.length} 字符`);
-            
+
             let cleanedData = sceneDataMessage
                 .replace(/\\"/g, '"')
                 .replace(/\\n/g, '\n')
                 .replace(/\\t/g, '\t')
                 .replace(/\\\\/g, '\\');
-            
+
             const mapLuaPath = path.join(tmpDir, 'map.lua');
             const mapLuaContent = `Map = ${cleanedData}`;
             fs.writeFileSync(mapLuaPath, mapLuaContent, 'utf8');
             log(`  场景数据已保存到: ${mapLuaPath}`);
+
+            // 开始获取组件 unit_eid
+            log('');
+            log('开始获取组件 unit_eid...');
+            const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
+            const mapData = parseLuaTable(mapContent);
+            if (mapData) {
+                const componentIds = Object.keys(mapData);
+                log(`  找到 ${componentIds.length} 个组件`);
+
+                for (const id of componentIds) {
+                    log(`  处理组件 ID: ${id}`);
+                    let keyMessage = null;
+
+                    const messagePromise = new Promise((resolve) => {
+                        const messageHandler = (rpcMsg) => {
+                            if (rpcMsg.method === 'onMessageFromGame') {
+                                const params = rpcMsg.params;
+                                const message = params['message'];
+                                if (message && /^\d+$/.test(message)) {
+                                    keyMessage = message;
+                                    resolve(message);
+                                }
+                            }
+                        };
+                        rpcHost?.onRpc(messageHandler);
+                    });
+
+                    const getKeyCmd = `print(EditorAPI.get_unit_attr(${id}, "unit_eid"))`;
+                    try {
+                        await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'editor' }, clientId);
+                    } catch (e) {
+                        log(`    执行命令失败: ${e.message}`);
+                    }
+
+                    try {
+                        await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
+                    } catch (e) {
+                        // 超时，继续下一个
+                    }
+
+                    if (keyMessage) {
+                        const key = parseInt(keyMessage);
+                        if (!isNaN(key)) {
+                            mapData[id]._key = key;
+                            log(`    成功获取 unit_eid: ${key}`);
+                        } else {
+                            log(`    错误: unit_eid 不是有效数字: ${keyMessage}`);
+                        }
+                    } else {
+                        log(`    未收到 unit_eid 消息，跳过`);
+                        vscode.window.showErrorMessage(`获取组件 ${id} 的 unit_eid 失败，已跳过`);
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, componentInterval));
+                }
+
+                const updatedContent = `Map = ${luaStringify(mapData)}`;
+                fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
+                log(`  map.lua 已更新，添加了 _key 属性`);
+            } else {
+                log('  错误: 无法解析 map.lua 文件');
+            }
         } else {
             log('  未收到场景数据');
         }
-        
-        log('');
-        log('执行单位属性优化...');
-        const optimizeCmd = 'for _,id in ipairs(EditorAPI.get_all_unit_ids()) do \n    EditorAPI.set_unit_attr(id, "MotorOpti", false)\n    EditorAPI.set_unit_attr(id, "unit_auto_opti", false)\nend';
-        log(`执行: ${optimizeCmd}`);
-        try {
-            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: optimizeCmd, platform: 'editor' }, clientId);
-            log('  单位属性优化完成');
-        } catch (error) {
-            log(`  单位属性优化失败: ${error.message}`);
-        }
-        
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        log('');
-        log('执行运行游戏...');
-        try {
-            await rpcHost?.callMethod('exec_editor_util', { cmd: 'run_game', params: [] }, clientId);
-            log('  运行游戏已启动');
-        } catch (error) {
-            log(`  启动游戏失败: ${error.message}`);
-        }
-        
-        log('');
-        log(`等待游戏启动... (${runGameTimeInput}秒)`);
-        await new Promise(resolve => setTimeout(resolve, runGameTime));
-        
-        log('');
-        log('开始获取组件 key...');
-        const mapLuaPath = path.join(tmpDir, 'map.lua');
-        if (!fs.existsSync(mapLuaPath)) {
-            log('  错误: map.lua 文件不存在');
-        } else {
-            try {
-                const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
-                const mapData = parseLuaTable(mapContent);
-                if (mapData) {
-                    const componentIds = Object.keys(mapData);
-                    log(`  找到 ${componentIds.length} 个组件`);
-                    
-                    for (const id of componentIds) {
-                        log(`  处理组件 ID: ${id}`);
-                        let keyMessage = null;
-                        
-                        const messagePromise = new Promise((resolve) => {
-                            const messageHandler = (rpcMsg) => {
-                                if (rpcMsg.method === 'onMessageFromGame') {
-                                    const params = rpcMsg.params;
-                                    const message = params['message'];
-                                    if (message && /^\d+$/.test(message)) {
-                                        keyMessage = message;
-                                        resolve(message);
-                                    }
-                                }
-                            };
-                            rpcHost?.onRpc(messageHandler);
-                        });
-                        
-                        const getKeyCmd = `print(GameAPI.get_unit(${id}).get_key())`;
-                        try {
-                            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'framesync' }, clientId);
-                        } catch (e) {
-                            log(`    执行命令失败: ${e.message}`);
-                        }
-                        
-                        try {
-                            await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
-                        } catch (e) {
-                            // 超时，继续下一个
-                        }
-                        
-                        if (keyMessage) {
-                            const key = parseInt(keyMessage);
-                            if (!isNaN(key)) {
-                                mapData[id]._key = key;
-                                log(`    成功获取 key: ${key}`);
-                            } else {
-                                log(`    错误: key 不是有效数字: ${keyMessage}`);
-                            }
-                        } else {
-                            log(`    未收到 key 消息，跳过`);
-                            vscode.window.showErrorMessage(`获取组件 ${id} 的 key 失败，已跳过`);
-                        }
-                        
-                        await new Promise(resolve => setTimeout(resolve, componentInterval));
-                    }
-                    
-                    const updatedContent = `Map = ${luaStringify(mapData)}`;
-                    fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
-                    log(`  map.lua 已更新，添加了 _key 属性`);
-                } else {
-                    log('  错误: 无法解析 map.lua 文件');
-                }
-            } catch (error) {
-                log(`  处理 map.lua 失败: ${error.message}`);
-            }
-        }
-        
+
+
+
+
+
         log('');
         log(`导出完成，共导出 ${totalExported} 个文件`);
         log(`日志已保存到: ${exportLogPath}`);
-        
+
         // 压缩eggitor_tmp目录
         log('');
         log('开始压缩eggitor_tmp目录...');
@@ -1015,7 +978,7 @@ async function exportAllData(rpcHost, clientId) {
         const zipResult = zipDirectory(tmpDir, zipOutputPath);
         if (zipResult) {
             log(`  压缩成功: ${zipOutputPath}`);
-            
+
             // 删除原目录
             log('  删除原eggitor_tmp目录...');
             deleteDirectory(tmpDir);
@@ -1023,7 +986,7 @@ async function exportAllData(rpcHost, clientId) {
         } else {
             log('  压缩失败');
         }
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已导出到工作目录map文件`);
     } catch (error) {
@@ -1036,31 +999,17 @@ async function exportAllData(rpcHost, clientId) {
 async function exportSelectedData(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
         return;
     }
-    // 询问用户输入运行到开始找key的时间
-    const runGameTimeInput = await vscode.window.showInputBox({
-        prompt: '请输入运行到开始找key的时间（秒）',
-        value: '20',
-        validateInput: (value) => {
-            const num = parseFloat(value);
-            if (isNaN(num) || num <= 0) {
-                return '请输入有效的正数';
-            }
-            return null;
-        }
-    });
-    if (!runGameTimeInput) return; // 用户取消
-    const runGameTime = parseFloat(runGameTimeInput) * 1000; // 转换为毫秒
-    
+
     // 询问用户输入每个组件的间隔时间
     const componentIntervalInput = await vscode.window.showInputBox({
-        prompt: '请输入每个组件的间隔时间（秒）',
-        value: '0.5',
+        prompt: '请输入每个组件获取_key的时间间隔（秒）',
+        value: '0.2',
         validateInput: (value) => {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
@@ -1071,7 +1020,7 @@ async function exportSelectedData(rpcHost, clientId) {
     });
     if (!componentIntervalInput) return; // 用户取消
     const componentInterval = parseFloat(componentIntervalInput) * 1000; // 转换为毫秒
-    
+
     const rootPath = workspaceFolders[0].uri.fsPath;
     const tmpDir = 'C:\\eggitor_tmp';
     const exportLogPath = path.join(rootPath, 'export_map_log.txt');
@@ -1201,10 +1150,10 @@ async function exportSelectedData(rpcHost, clientId) {
         log('调用 EditorAPI.get_selected_unit_ids() 获取所选场景数据...');
         const getDataCmd = 'local t = {} for _, id in ipairs(EditorAPI.get_selected_unit_ids()) do t[id] = EditorAPI.get_scene_unit_data(id) end print(t)';
         log(`执行: ${getDataCmd}`);
-        
+
         let sceneDataMessage = null;
         let messageHandler = null;
-        
+
         const messagePromise = new Promise((resolve) => {
             messageHandler = (rpcMsg) => {
                 if (rpcMsg.method === 'onMessageFromGame') {
@@ -1219,157 +1168,99 @@ async function exportSelectedData(rpcHost, clientId) {
             };
             rpcHost?.onRpc(messageHandler);
         });
-        
+
         await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getDataCmd, platform: 'editor' }, clientId);
-        
+
         try {
             await Promise.race([messagePromise, new Promise(r => setTimeout(r, 5000))]);
         } catch (e) {
             log('  获取场景数据超时或出错');
         }
-        
+
         if (sceneDataMessage) {
             log(`  收到场景数据，长度: ${sceneDataMessage.length} 字符`);
-            
+
             let cleanedData = sceneDataMessage
                 .replace(/\\"/g, '"')
                 .replace(/\\n/g, '\n')
                 .replace(/\\t/g, '\t')
                 .replace(/\\\\/g, '\\');
-            
+
             const mapLuaPath = path.join(tmpDir, 'map.lua');
             const mapLuaContent = `Map = ${cleanedData}`;
             fs.writeFileSync(mapLuaPath, mapLuaContent, 'utf8');
             log(`  场景数据已保存到: ${mapLuaPath}`);
+
+            // 开始获取组件 unit_eid
+            log('');
+            log('开始获取组件 unit_eid...');
+            const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
+            const mapData = parseLuaTable(mapContent);
+            if (mapData) {
+                const componentIds = Object.keys(mapData);
+                log(`  找到 ${componentIds.length} 个组件`);
+
+                for (const id of componentIds) {
+                    log(`  处理组件 ID: ${id}`);
+                    let keyMessage = null;
+
+                    const messagePromise = new Promise((resolve) => {
+                        const messageHandler = (rpcMsg) => {
+                            if (rpcMsg.method === 'onMessageFromGame') {
+                                const params = rpcMsg.params;
+                                const message = params['message'];
+                                if (message && /^\d+$/.test(message)) {
+                                    keyMessage = message;
+                                    resolve(message);
+                                }
+                            }
+                        };
+                        rpcHost?.onRpc(messageHandler);
+                    });
+
+                    const getKeyCmd = `print(EditorAPI.get_unit_attr(${id}, "unit_eid"))`;
+                    try {
+                        await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'editor' }, clientId);
+                    } catch (e) {
+                        log(`    执行命令失败: ${e.message}`);
+                    }
+
+                    try {
+                        await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
+                    } catch (e) {
+                        // 超时，继续下一个
+                    }
+
+                    if (keyMessage) {
+                        const key = parseInt(keyMessage);
+                        if (!isNaN(key)) {
+                            mapData[id]._key = key;
+                            log(`    成功获取 unit_eid: ${key}`);
+                        } else {
+                            log(`    错误: unit_eid 不是有效数字: ${keyMessage}`);
+                        }
+                    } else {
+                        log(`    未收到 unit_eid 消息，跳过`);
+                        vscode.window.showErrorMessage(`获取组件 ${id} 的 unit_eid 失败，已跳过`);
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, componentInterval));
+                }
+
+                const updatedContent = `Map = ${luaStringify(mapData)}`;
+                fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
+                log(`  map.lua 已更新，添加了 _key 属性`);
+            } else {
+                log('  错误: 无法解析 map.lua 文件');
+            }
         } else {
             log('  未收到场景数据');
         }
-        
-        log('');
-        log('执行单位属性优化...');
-        const optimizeCmd = 'for _,id in ipairs(EditorAPI.get_all_unit_ids()) do \n    EditorAPI.set_unit_attr(id, "MotorOpti", false)\n    EditorAPI.set_unit_attr(id, "unit_auto_opti", false)\nend';
-        log(`执行: ${optimizeCmd}`);
-        try {
-            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: optimizeCmd, platform: 'editor' }, clientId);
-            log('  单位属性优化完成');
-        } catch (error) {
-            log(`  单位属性优化失败: ${error.message}`);
-        }
-        
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        log('');
-        log('执行运行游戏...');
-        try {
-            await rpcHost?.callMethod('exec_editor_util', { cmd: 'run_game', params: [] }, clientId);
-            log('  运行游戏已启动');
-        } catch (error) {
-            log(`  启动游戏失败: ${error.message}`);
-        }
-        
-        log('');
-        log(`等待游戏启动... (${runGameTimeInput}秒)`);
-        await new Promise(resolve => setTimeout(resolve, runGameTime));
-        
-        log('');
-        log('开始获取组件 key...');
-        const mapLuaPath = path.join(tmpDir, 'map.lua');
-        if (!fs.existsSync(mapLuaPath)) {
-            log('  错误: map.lua 文件不存在');
-        } else {
-            try {
-                const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
-                const mapData = parseLuaTable(mapContent);
-                if (mapData) {
-                    const componentIds = Object.keys(mapData);
-                    log(`  找到 ${componentIds.length} 个组件`);
-                    
-                    for (const id of componentIds) {
-                        log(`  处理组件 ID: ${id}`);
-                        let keyMessage = null;
-                        
-                        const messagePromise = new Promise((resolve) => {
-                            const messageHandler = (rpcMsg) => {
-                                if (rpcMsg.method === 'onMessageFromGame') {
-                                    const params = rpcMsg.params;
-                                    const message = params['message'];
-                                    if (message && /^\d+$/.test(message)) {
-                                        keyMessage = message;
-                                        resolve(message);
-                                    }
-                                }
-                            };
-                            rpcHost?.onRpc(messageHandler);
-                        });
-                        
-                        const getKeyCmd = `print(GameAPI.get_unit(${id}).get_key())`;
-                        try {
-                            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'framesync' }, clientId);
-                        } catch (e) {
-                            log(`    执行命令失败: ${e.message}`);
-                        }
-                        
-                        try {
-                            await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
-                        } catch (e) {
-                            // 超时，继续下一个
-                        }
-                        
-                        if (keyMessage) {
-                            const key = parseInt(keyMessage);
-                            if (!isNaN(key)) {
-                                mapData[id]._key = key;
-                                log(`    成功获取 key: ${key}`);
-                            } else {
-                                log(`    错误: key 不是有效数字: ${keyMessage}`);
-                            }
-                        } else {
-                            log(`    未收到 key 消息，跳过`);
-                        }
-                        await new Promise(resolve => setTimeout(resolve, componentInterval));
-                    }
-                    
-                    // 保存更新后的map.lua
-                    // 构建Lua格式的表
-                    function tableToLua(obj, indent = 0) {
-                        const spaces = '  '.repeat(indent);
-                        if (typeof obj === 'table' || typeof obj === 'object' && obj !== null) {
-                            if (Array.isArray(obj)) {
-                                return '{' + obj.map(item => ' ' + tableToLua(item, indent + 1)).join(',') + '}';
-                            } else {
-                                const entries = Object.entries(obj).map(([key, value]) => {
-                                    let entryStr = '';
-                                    if (!isNaN(Number(key))) {
-                                        // 数字键
-                                        entryStr = `${spaces}  [${key}] = ${tableToLua(value, indent + 1)}`;
-                                    } else if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key)) {
-                                        // 有效的Lua标识符，直接使用
-                                        entryStr = `${spaces}  ${key} = ${tableToLua(value, indent + 1)}`;
-                                    } else {
-                                        // 其他情况，使用带引号的形式
-                                        entryStr = `${spaces}  ["${key.replace(/"/g, '\\"')}"] = ${tableToLua(value, indent + 1)}`;
-                                    }
-                                    return entryStr;
-                                });
-                                return '{' + (entries.length > 0 ? '\n' + entries.join(',\n') + '\n' + spaces : '') + '}';
-                            }
-                        } else if (typeof obj === 'string') {
-                            return `"${obj.replace(/"/g, '\\"')}"`;
-                        } else {
-                            return obj.toString();
-                        }
-                    }
-                    const updatedMapContent = `Map = ${tableToLua(mapData)}`;
-                    fs.writeFileSync(mapLuaPath, updatedMapContent, 'utf8');
-                    log(`  map.lua 已更新，添加了 ${componentIds.length} 个组件的 key`);
-                } else {
-                    log('  错误: 无法解析map.lua文件');
-                }
-            } catch (error) {
-                log(`  处理map.lua失败: ${error.message}`);
-            }
-        }
-        
+
+
+
+
+
         log('');
         log('压缩并移动文件...');
         const zipPath = path.join(rootPath, 'map.zip');
@@ -1382,11 +1273,11 @@ async function exportSelectedData(rpcHost, clientId) {
         } else {
             log('  压缩失败');
         }
-        
+
         log('');
         log(`导出完成，共导出 ${totalExported} 个文件`);
         log(`日志已保存到: ${exportLogPath}`);
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已导出到工作目录map文件`);
     } catch (error) {
@@ -1399,31 +1290,17 @@ async function exportSelectedData(rpcHost, clientId) {
 async function exportAllDataNoPreset(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
         return;
     }
-    // 询问用户输入运行到开始找key的时间
-    const runGameTimeInput = await vscode.window.showInputBox({
-        prompt: '请输入运行到开始找key的时间（秒）',
-        value: '20',
-        validateInput: (value) => {
-            const num = parseFloat(value);
-            if (isNaN(num) || num <= 0) {
-                return '请输入有效的正数';
-            }
-            return null;
-        }
-    });
-    if (!runGameTimeInput) return; // 用户取消
-    const runGameTime = parseFloat(runGameTimeInput) * 1000; // 转换为毫秒
-    
+
     // 询问用户输入每个组件的间隔时间
     const componentIntervalInput = await vscode.window.showInputBox({
-        prompt: '请输入每个组件的间隔时间（秒）',
-        value: '0.5',
+        prompt: '请输入每个组件获取_key的时间间隔（秒）',
+        value: '0.2',
         validateInput: (value) => {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
@@ -1434,7 +1311,7 @@ async function exportAllDataNoPreset(rpcHost, clientId) {
     });
     if (!componentIntervalInput) return; // 用户取消
     const componentInterval = parseFloat(componentIntervalInput) * 1000; // 转换为毫秒
-    
+
     const rootPath = workspaceFolders[0].uri.fsPath;
     const exportLogPath = path.join(rootPath, 'export_map_log.txt');
     let logContent = '';
@@ -1461,14 +1338,14 @@ async function exportAllDataNoPreset(rpcHost, clientId) {
         log('开始导出全部数据（不带预设）...');
         log(`工作区目录: ${rootPath}`);
         log('');
-        
+
         log('调用 EditorAPI.get_all_scene_unit_data() 获取场景数据...');
         const getDataCmd = 'print(EditorAPI.get_all_scene_unit_data())';
         log(`执行: ${getDataCmd}`);
-        
+
         let sceneDataMessage = null;
         let messageHandler = null;
-        
+
         const messagePromise = new Promise((resolve) => {
             messageHandler = (rpcMsg) => {
                 if (rpcMsg.method === 'onMessageFromGame') {
@@ -1483,133 +1360,99 @@ async function exportAllDataNoPreset(rpcHost, clientId) {
             };
             rpcHost?.onRpc(messageHandler);
         });
-        
+
         await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getDataCmd, platform: 'editor' }, clientId);
-        
+
         try {
             await Promise.race([messagePromise, new Promise(r => setTimeout(r, 5000))]);
         } catch (e) {
             log('  获取场景数据超时或出错');
         }
-        
+
         if (sceneDataMessage) {
             log(`  收到场景数据，长度: ${sceneDataMessage.length} 字符`);
-            
+
             let cleanedData = sceneDataMessage
                 .replace(/\\"/g, '"')
                 .replace(/\\n/g, '\n')
                 .replace(/\\t/g, '\t')
                 .replace(/\\\\/g, '\\');
-            
+
             const mapLuaPath = path.join(rootPath, 'map.lua');
             const mapLuaContent = `Map = ${cleanedData}`;
             fs.writeFileSync(mapLuaPath, mapLuaContent, 'utf8');
             log(`  场景数据已保存到: ${mapLuaPath}`);
+
+            // 开始获取组件 unit_eid
+            log('');
+            log('开始获取组件 unit_eid...');
+            const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
+            const mapData = parseLuaTable(mapContent);
+            if (mapData) {
+                const componentIds = Object.keys(mapData);
+                log(`  找到 ${componentIds.length} 个组件`);
+
+                for (const id of componentIds) {
+                    log(`  处理组件 ID: ${id}`);
+                    let keyMessage = null;
+
+                    const messagePromise = new Promise((resolve) => {
+                        const messageHandler = (rpcMsg) => {
+                            if (rpcMsg.method === 'onMessageFromGame') {
+                                const params = rpcMsg.params;
+                                const message = params['message'];
+                                if (message && /^\d+$/.test(message)) {
+                                    keyMessage = message;
+                                    resolve(message);
+                                }
+                            }
+                        };
+                        rpcHost?.onRpc(messageHandler);
+                    });
+
+                    const getKeyCmd = `print(EditorAPI.get_unit_attr(${id}, "unit_eid"))`;
+                    try {
+                        await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'editor' }, clientId);
+                    } catch (e) {
+                        log(`    执行命令失败: ${e.message}`);
+                    }
+
+                    try {
+                        await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
+                    } catch (e) {
+                        // 超时，继续下一个
+                    }
+
+                    if (keyMessage) {
+                        const key = parseInt(keyMessage);
+                        if (!isNaN(key)) {
+                            mapData[id]._key = key;
+                            log(`    成功获取 unit_eid: ${key}`);
+                        } else {
+                            log(`    错误: unit_eid 不是有效数字: ${keyMessage}`);
+                        }
+                    } else {
+                        log(`    未收到 unit_eid 消息，跳过`);
+                        vscode.window.showErrorMessage(`获取组件 ${id} 的 unit_eid 失败，已跳过`);
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, componentInterval));
+                }
+
+                const updatedContent = `Map = ${luaStringify(mapData)}`;
+                fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
+                log(`  map.lua 已更新，添加了 _key 属性`);
+            } else {
+                log('  错误: 无法解析 map.lua 文件');
+            }
         } else {
             log('  未收到场景数据');
         }
-        
-        log('');
-        log('执行单位属性优化...');
-        const optimizeCmd = 'for _,id in ipairs(EditorAPI.get_all_unit_ids()) do \n    EditorAPI.set_unit_attr(id, "MotorOpti", false)\n    EditorAPI.set_unit_attr(id, "unit_auto_opti", false)\nend';
-        log(`执行: ${optimizeCmd}`);
-        try {
-            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: optimizeCmd, platform: 'editor' }, clientId);
-            log('  单位属性优化完成');
-        } catch (error) {
-            log(`  单位属性优化失败: ${error.message}`);
-        }
-        
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        log('');
-        log('执行运行游戏...');
-        try {
-            await rpcHost?.callMethod('exec_editor_util', { cmd: 'run_game', params: [] }, clientId);
-            log('  运行游戏已启动');
-        } catch (error) {
-            log(`  启动游戏失败: ${error.message}`);
-        }
-        
-        log('');
-        log(`等待游戏启动... (${runGameTimeInput}秒)`);
-        await new Promise(resolve => setTimeout(resolve, runGameTime));
-        
-        log('');
-        log('开始获取组件 key...');
-        const mapLuaPath = path.join(rootPath, 'map.lua');
-        if (!fs.existsSync(mapLuaPath)) {
-            log('  错误: map.lua 文件不存在');
-        } else {
-            try {
-                const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
-                const mapData = parseLuaTable(mapContent);
-                if (mapData) {
-                    const componentIds = Object.keys(mapData);
-                    log(`  找到 ${componentIds.length} 个组件`);
-                    
-                    for (const id of componentIds) {
-                        log(`  处理组件 ID: ${id}`);
-                        let keyMessage = null;
-                        
-                        const messagePromise = new Promise((resolve) => {
-                            const messageHandler = (rpcMsg) => {
-                                if (rpcMsg.method === 'onMessageFromGame') {
-                                    const params = rpcMsg.params;
-                                    const message = params['message'];
-                                    if (message && /^\d+$/.test(message)) {
-                                        keyMessage = message;
-                                        resolve(message);
-                                    }
-                                }
-                            };
-                            rpcHost?.onRpc(messageHandler);
-                        });
-                        
-                        const getKeyCmd = `print(GameAPI.get_unit(${id}).get_key())`;
-                        try {
-                            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'framesync' }, clientId);
-                        } catch (e) {
-                            log(`    执行命令失败: ${e.message}`);
-                        }
-                        
-                        try {
-                            await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
-                        } catch (e) {
-                            // 超时，继续下一个
-                        }
-                        
-                        if (keyMessage) {
-                            const key = parseInt(keyMessage);
-                            if (!isNaN(key)) {
-                                mapData[id]._key = key;
-                                log(`    成功获取 key: ${key}`);
-                            } else {
-                                log(`    错误: key 不是有效数字: ${keyMessage}`);
-                            }
-                        } else {
-                            log(`    未收到 key 消息，跳过`);
-                            vscode.window.showErrorMessage(`获取组件 ${id} 的 key 失败，已跳过`);
-                        }
-                        
-                        await new Promise(resolve => setTimeout(resolve, componentInterval));
-                    }
-                    
-                    const updatedContent = `Map = ${luaStringify(mapData)}`;
-                    fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
-                    log(`  map.lua 已更新，添加了 _key 属性`);
-                } else {
-                    log('  错误: 无法解析 map.lua 文件');
-                }
-            } catch (error) {
-                log(`  处理 map.lua 失败: ${error.message}`);
-            }
-        }
-        
+
         log('');
         log(`导出完成，仅导出 map.lua 文件`);
         log(`日志已保存到: ${exportLogPath}`);
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已导出到工作目录map文件`);
     } catch (error) {
@@ -1622,31 +1465,17 @@ async function exportAllDataNoPreset(rpcHost, clientId) {
 async function exportSelectedDataNoPreset(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
         return;
     }
-    // 询问用户输入运行到开始找key的时间
-    const runGameTimeInput = await vscode.window.showInputBox({
-        prompt: '请输入运行到开始找key的时间（秒）',
-        value: '20',
-        validateInput: (value) => {
-            const num = parseFloat(value);
-            if (isNaN(num) || num <= 0) {
-                return '请输入有效的正数';
-            }
-            return null;
-        }
-    });
-    if (!runGameTimeInput) return; // 用户取消
-    const runGameTime = parseFloat(runGameTimeInput) * 1000; // 转换为毫秒
-    
+
     // 询问用户输入每个组件的间隔时间
     const componentIntervalInput = await vscode.window.showInputBox({
-        prompt: '请输入每个组件的间隔时间（秒）',
-        value: '0.5',
+        prompt: '请输入每个组件获取_key的时间间隔（秒）',
+        value: '0.2',
         validateInput: (value) => {
             const num = parseFloat(value);
             if (isNaN(num) || num <= 0) {
@@ -1657,7 +1486,7 @@ async function exportSelectedDataNoPreset(rpcHost, clientId) {
     });
     if (!componentIntervalInput) return; // 用户取消
     const componentInterval = parseFloat(componentIntervalInput) * 1000; // 转换为毫秒
-    
+
     const rootPath = workspaceFolders[0].uri.fsPath;
     const exportLogPath = path.join(rootPath, 'export_map_log.txt');
     let logContent = '';
@@ -1684,14 +1513,14 @@ async function exportSelectedDataNoPreset(rpcHost, clientId) {
         log('开始导出所选数据（不带预设）...');
         log(`工作区目录: ${rootPath}`);
         log('');
-        
+
         log('调用 EditorAPI.get_selected_unit_ids() 获取所选场景数据...');
         const getDataCmd = 'local t = {} for _, id in ipairs(EditorAPI.get_selected_unit_ids()) do t[id] = EditorAPI.get_scene_unit_data(id) end print(t)';
         log(`执行: ${getDataCmd}`);
-        
+
         let sceneDataMessage = null;
         let messageHandler = null;
-        
+
         const messagePromise = new Promise((resolve) => {
             messageHandler = (rpcMsg) => {
                 if (rpcMsg.method === 'onMessageFromGame') {
@@ -1706,162 +1535,99 @@ async function exportSelectedDataNoPreset(rpcHost, clientId) {
             };
             rpcHost?.onRpc(messageHandler);
         });
-        
+
         await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getDataCmd, platform: 'editor' }, clientId);
-        
+
         try {
             await Promise.race([messagePromise, new Promise(r => setTimeout(r, 5000))]);
         } catch (e) {
             log('  获取场景数据超时或出错');
         }
-        
+
         if (sceneDataMessage) {
             log(`  收到场景数据，长度: ${sceneDataMessage.length} 字符`);
-            
+
             let cleanedData = sceneDataMessage
                 .replace(/\\"/g, '"')
                 .replace(/\\n/g, '\n')
                 .replace(/\\t/g, '\t')
                 .replace(/\\\\/g, '\\');
-            
+
             const mapLuaPath = path.join(rootPath, 'map.lua');
             const mapLuaContent = `Map = ${cleanedData}`;
             fs.writeFileSync(mapLuaPath, mapLuaContent, 'utf8');
             log(`  场景数据已保存到: ${mapLuaPath}`);
+
+            // 开始获取组件 unit_eid
+            log('');
+            log('开始获取组件 unit_eid...');
+            const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
+            const mapData = parseLuaTable(mapContent);
+            if (mapData) {
+                const componentIds = Object.keys(mapData);
+                log(`  找到 ${componentIds.length} 个组件`);
+
+                for (const id of componentIds) {
+                    log(`  处理组件 ID: ${id}`);
+                    let keyMessage = null;
+
+                    const messagePromise = new Promise((resolve) => {
+                        const messageHandler = (rpcMsg) => {
+                            if (rpcMsg.method === 'onMessageFromGame') {
+                                const params = rpcMsg.params;
+                                const message = params['message'];
+                                if (message && /^\d+$/.test(message)) {
+                                    keyMessage = message;
+                                    resolve(message);
+                                }
+                            }
+                        };
+                        rpcHost?.onRpc(messageHandler);
+                    });
+
+                    const getKeyCmd = `print(EditorAPI.get_unit_attr(${id}, "unit_eid"))`;
+                    try {
+                        await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'editor' }, clientId);
+                    } catch (e) {
+                        log(`    执行命令失败: ${e.message}`);
+                    }
+
+                    try {
+                        await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
+                    } catch (e) {
+                        // 超时，继续下一个
+                    }
+
+                    if (keyMessage) {
+                        const key = parseInt(keyMessage);
+                        if (!isNaN(key)) {
+                            mapData[id]._key = key;
+                            log(`    成功获取 unit_eid: ${key}`);
+                        } else {
+                            log(`    错误: unit_eid 不是有效数字: ${keyMessage}`);
+                        }
+                    } else {
+                        log(`    未收到 unit_eid 消息，跳过`);
+                        vscode.window.showErrorMessage(`获取组件 ${id} 的 unit_eid 失败，已跳过`);
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, componentInterval));
+                }
+
+                const updatedContent = `Map = ${luaStringify(mapData)}`;
+                fs.writeFileSync(mapLuaPath, updatedContent, 'utf8');
+                log(`  map.lua 已更新，添加了 _key 属性`);
+            } else {
+                log('  错误: 无法解析 map.lua 文件');
+            }
         } else {
             log('  未收到场景数据');
         }
-        
-        log('');
-        log('执行单位属性优化...');
-        const optimizeCmd = 'for _,id in ipairs(EditorAPI.get_all_unit_ids()) do \n    EditorAPI.set_unit_attr(id, "MotorOpti", false)\n    EditorAPI.set_unit_attr(id, "unit_auto_opti", false)\nend';
-        log(`执行: ${optimizeCmd}`);
-        try {
-            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: optimizeCmd, platform: 'editor' }, clientId);
-            log('  单位属性优化完成');
-        } catch (error) {
-            log(`  单位属性优化失败: ${error.message}`);
-        }
-        
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-        log('');
-        log('执行运行游戏...');
-        try {
-            await rpcHost?.callMethod('exec_editor_util', { cmd: 'run_game', params: [] }, clientId);
-            log('  运行游戏已启动');
-        } catch (error) {
-            log(`  启动游戏失败: ${error.message}`);
-        }
-        
-        log('');
-        log(`等待游戏启动... (${runGameTimeInput}秒)`);
-        await new Promise(resolve => setTimeout(resolve, runGameTime));
-        
-        log('');
-        log('开始获取组件 key...');
-        const mapLuaPath = path.join(rootPath, 'map.lua');
-        if (!fs.existsSync(mapLuaPath)) {
-            log('  错误: map.lua 文件不存在');
-        } else {
-            try {
-                const mapContent = fs.readFileSync(mapLuaPath, 'utf8');
-                const mapData = parseLuaTable(mapContent);
-                if (mapData) {
-                    const componentIds = Object.keys(mapData);
-                    log(`  找到 ${componentIds.length} 个组件`);
-                    
-                    for (const id of componentIds) {
-                        log(`  处理组件 ID: ${id}`);
-                        let keyMessage = null;
-                        
-                        const messagePromise = new Promise((resolve) => {
-                            const messageHandler = (rpcMsg) => {
-                                if (rpcMsg.method === 'onMessageFromGame') {
-                                    const params = rpcMsg.params;
-                                    const message = params['message'];
-                                    if (message && /^\d+$/.test(message)) {
-                                        keyMessage = message;
-                                        resolve(message);
-                                    }
-                                }
-                            };
-                            rpcHost?.onRpc(messageHandler);
-                        });
-                        
-                        const getKeyCmd = `print(GameAPI.get_unit(${id}).get_key())`;
-                        try {
-                            await rpcHost?.callMethod('on_exec_lua_cmd', { cmd: getKeyCmd, platform: 'framesync' }, clientId);
-                        } catch (e) {
-                            log(`    执行命令失败: ${e.message}`);
-                        }
-                        
-                        try {
-                            await Promise.race([messagePromise, new Promise(r => setTimeout(r, 2000))]);
-                        } catch (e) {
-                            // 超时，继续下一个
-                        }
-                        
-                        if (keyMessage) {
-                            const key = parseInt(keyMessage);
-                            if (!isNaN(key)) {
-                                mapData[id]._key = key;
-                                log(`    成功获取 key: ${key}`);
-                            } else {
-                                log(`    错误: key 不是有效数字: ${keyMessage}`);
-                            }
-                        } else {
-                            log(`    未收到 key 消息，跳过`);
-                            vscode.window.showErrorMessage(`获取组件 ${id} 的 key 失败，已跳过`);
-                        }
-                        
-                        await new Promise(resolve => setTimeout(resolve, componentInterval));
-                    }
-                    
-                    // 构建Lua格式的表
-                    function tableToLua(obj, indent = 0) {
-                        const spaces = '  '.repeat(indent);
-                        if (typeof obj === 'table' || typeof obj === 'object' && obj !== null) {
-                            if (Array.isArray(obj)) {
-                                return '{' + obj.map(item => ' ' + tableToLua(item, indent + 1)).join(',') + '}';
-                            } else {
-                                const entries = Object.entries(obj).map(([key, value]) => {
-                                    let entryStr = '';
-                                    if (!isNaN(Number(key))) {
-                                        // 数字键
-                                        entryStr = `${spaces}  [${key}] = ${tableToLua(value, indent + 1)}`;
-                                    } else if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key)) {
-                                        // 有效的Lua标识符，直接使用
-                                        entryStr = `${spaces}  ${key} = ${tableToLua(value, indent + 1)}`;
-                                    } else {
-                                        // 其他情况，使用带引号的形式
-                                        entryStr = `${spaces}  ["${key.replace(/"/g, '\\"')}"] = ${tableToLua(value, indent + 1)}`;
-                                    }
-                                    return entryStr;
-                                });
-                                return '{' + (entries.length > 0 ? '\n' + entries.join(',\n') + '\n' + spaces : '') + '}';
-                            }
-                        } else if (typeof obj === 'string') {
-                            return `"${obj.replace(/"/g, '\\"')}"`;
-                        } else {
-                            return obj.toString();
-                        }
-                    }
-                    const updatedMapContent = `Map = ${tableToLua(mapData)}`;
-                    fs.writeFileSync(mapLuaPath, updatedMapContent, 'utf8');
-                    log(`  map.lua 已更新，添加了 ${componentIds.length} 个组件的 key`);
-                } else {
-                    log('  错误: 无法解析map.lua文件');
-                }
-            } catch (error) {
-                log(`  处理map.lua失败: ${error.message}`);
-            }
-        }
-        
+
         log('');
         log(`导出完成，仅导出 map.lua 文件`);
         log(`日志已保存到: ${exportLogPath}`);
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已导出到工作目录map文件`);
     } catch (error) {
@@ -1874,7 +1640,7 @@ async function exportSelectedDataNoPreset(rpcHost, clientId) {
 async function exportPresetData(rpcHost, clientId) {
     // 检查是否启用日志
     const loggingEnabled = isLoggingEnabled();
-    
+
     const workspaceFolders = vscode.workspace.workspaceFolders;
     if (!workspaceFolders || workspaceFolders.length === 0) {
         vscode.window.showErrorMessage('请先打开一个工作区');
@@ -2006,7 +1772,7 @@ async function exportPresetData(rpcHost, clientId) {
             }
             log('');
         }
-        
+
         // 压缩eggitor_tmp目录
         log('');
         log('开始压缩eggitor_tmp目录...');
@@ -2014,7 +1780,7 @@ async function exportPresetData(rpcHost, clientId) {
         const zipResult = zipDirectory(tmpDir, zipOutputPath);
         if (zipResult) {
             log(`  压缩成功: ${zipOutputPath}`);
-            
+
             // 删除原目录
             log('  删除原eggitor_tmp目录...');
             deleteDirectory(tmpDir);
@@ -2022,11 +1788,11 @@ async function exportPresetData(rpcHost, clientId) {
         } else {
             log('  压缩失败');
         }
-        
+
         log('');
         log(`导出完成，共导出 ${totalExported} 个预设文件`);
         log(`日志已保存到: ${exportLogPath}`);
-        
+
         saveLog();
         vscode.window.showInformationMessage(`已导出预设数据到工作目录map.zip文件`);
     } catch (error) {
@@ -2043,13 +1809,13 @@ function deactivate() {
 function initEvents(context) {
     context.subscriptions.push(vscode.commands.registerCommand('Eggitor.project.init', function () {
         initEggSyncProject(context);
-    }), 
-    // 注册供其他插件调用的API命令
-    vscode.commands.registerCommand('eggitor.api.execLuaCmdInEditorEnv', function (cmd) {
-        execLuaCmdInEditorEnv(cmd);
-    }), vscode.commands.registerCommand('eggitor.api.getRecentLuaLogInEditorEnv', function () {
-        return getRecentLuaLogInEditorEnv();
-    }));
+    }),
+        // 注册供其他插件调用的API命令
+        vscode.commands.registerCommand('eggitor.api.execLuaCmdInEditorEnv', function (cmd) {
+            execLuaCmdInEditorEnv(cmd);
+        }), vscode.commands.registerCommand('eggitor.api.getRecentLuaLogInEditorEnv', function () {
+            return getRecentLuaLogInEditorEnv();
+        }));
 }
 function startService(context) {
     // 启动服务
@@ -2183,7 +1949,7 @@ function registerViewProviders(context) {
             vscode.window.showWarningMessage('请先连接客户端');
         }
     });
-    
+
     // 注册自定义板块
     let storagePath;
     if (context.storageUri) {
@@ -2201,19 +1967,19 @@ function registerViewProviders(context) {
     const customProvider = new toolbox_provider_1.CustomProvider(storagePath);
     vscode.window.registerTreeDataProvider(toolbox_provider_1.CustomProvider.viewType, customProvider);
     customProvider.registerCommands(context);
-    
+
     // 注册自定义项目执行命令
     context.subscriptions.push(
         vscode.commands.registerCommand('eggitor.custom.execute_item', async (item) => {
             if (!item || !item.filePath) {
                 return;
             }
-            
+
             try {
                 // 读取Lua文件内容
                 const luaContent = fs.readFileSync(item.filePath, 'utf8');
                 console.log('执行Lua文件:', item.filePath);
-                
+
                 if (selectedClientId) {
                     // 执行RPC调用
                     await rpcHost?.callMethod('on_exec_lua_cmd', {
@@ -2282,7 +2048,7 @@ async function initEggSyncProject(context) {
 function createStatusBarButton(context) {
     // 创建一个状态栏项目
     statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, // 靠右对齐
-    -100 // 优先级，数字越大越靠左
+        -100 // 优先级，数字越大越靠左
     );
     // 设置显示的文本和图标
     statusBarItem.text = "🐣 已断开";
